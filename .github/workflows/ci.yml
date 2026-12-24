@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m unittest discover -s tests
+      - run: python examples/two_process_demo.py --dir "$RUNNER_TEMP/demo"
+      - run: python examples/edge_fleet_node.py
+      - name: The installed package imports and loads its data files
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install .
+          cd "$RUNNER_TEMP"
+          venv/bin/python -c "import quilt_engine.seams as s, quilt_engine.patches as p, pathlib; print(s.SEAM_CONTRACT_V1.version); p.PatchManifest.load(pathlib.Path(p.__file__).parent / 'edge_fleet_node.json')"

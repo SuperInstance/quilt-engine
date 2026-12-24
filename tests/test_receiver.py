@@ -77,6 +77,15 @@ class TestDeadbandTiming(unittest.TestCase):
         d4 = r.evaluate(now=11.5)
         self.assertIsInstance(d4, Hold)
 
+    def test_zero_yaw_time_acts_on_first_sight(self):
+        # SPEC 3: Act once the excursion has lasted "at least the
+        # yaw-time". With a yaw-time of zero, that is immediately.
+        receiver = ReceiverJev(
+            Deadband(band=0.1, yaw_time=0.0), expected_course=0.5
+        )
+        env = TransmissionEnvelope(payload={"merit": 0.9}, type="t")
+        self.assertEqual(receiver.evaluate(env, now=1.0).kind, "act")
+
     def test_persistent_excursion_acts(self):
         r = receiver()
         self.assertIsInstance(r.evaluate(pool=[env(0.97)], now=0.0), HoldWatch)

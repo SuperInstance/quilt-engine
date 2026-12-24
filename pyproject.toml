@@ -11,3 +11,7 @@ dependencies = []
 
 [tool.setuptools.packages.find]
 include = ["quilt_engine*"]
+
+[tool.setuptools.package-data]
+"quilt_engine.seams" = ["*.json"]
+"quilt_engine.patches" = ["*.json"]
