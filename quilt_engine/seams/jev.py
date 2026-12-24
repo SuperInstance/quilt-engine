@@ -428,12 +428,6 @@ class ReceiverJev:
         # Outside the band: the excursion timer governs (v1.1).
         if self._excursion_start is None:
             self._excursion_start = now
-            return HoldWatch(
-                pick_id=pick.envelope.transmission_id,
-                deviation=deviation,
-                excursion_elapsed=0.0,
-                expected_course=expected, projection=projection,
-            )
         elapsed = now - self._excursion_start
         if elapsed < self.deadband.yaw_time:
             return HoldWatch(
